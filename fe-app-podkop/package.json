@@ -16,8 +16,9 @@
     "locales:extract-calls": "node extract-calls.js",
     "locales:generate-pot": "node generate-pot.js",
     "locales:generate-po:ru": "node generate-po.js ru",
+    "locales:generate-po:zh_Hans": "node generate-po.js zh_Hans",
     "locales:distribute": "node distribute-locales.js",
-    "locales:actualize": "yarn locales:extract-calls && yarn locales:generate-pot && yarn locales:generate-po:ru && yarn locales:distribute"
+    "locales:actualize": "yarn locales:extract-calls && yarn locales:generate-pot && yarn locales:generate-po:ru && yarn locales:generate-po:zh_Hans && yarn locales:distribute"
   },
   "devDependencies": {
     "@babel/parser": "7.28.4",

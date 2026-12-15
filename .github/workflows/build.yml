@@ -54,7 +54,7 @@ jobs:
           docker cp ${{ matrix.package_type }}:/builder/bin/packages/x86_64/utilities/. ./bin/${{ matrix.package_type }}/
           docker cp ${{ matrix.package_type }}:/builder/bin/packages/x86_64/luci/. ./bin/${{ matrix.package_type }}/
 
-        # IPK uses underscore `_` in filenames, while APK uses only dash `-`
+      # IPK uses underscore '_' in filenames, while APK uses only dash '-'
       - name: Fix naming difference between build for packages (replace _ with -)
         if: matrix.package_type == 'ipk'
         shell: bash
@@ -69,16 +69,30 @@ jobs:
       - name: Filter files
         shell: bash
         run: |
-          # Use version from preparation job (already without 'v' prefix)
+          set -euo pipefail
           VERSION="${{ needs.preparation.outputs.version }}"
+          BIN="./bin/${{ matrix.package_type }}"
+          OUT="./filtered-bin/${{ matrix.package_type }}"
+          mkdir -p "$OUT"
 
-          mkdir -p ./filtered-bin/${{ matrix.package_type }}
-          cp ./bin/${{ matrix.package_type }}/luci-i18n-podkop-ru-*.${{ matrix.package_type }} "./filtered-bin/${{ matrix.package_type }}/luci-i18n-podkop-ru-${VERSION}.${{ matrix.package_type }}"
-          cp ./bin/${{ matrix.package_type }}/podkop-*.${{ matrix.package_type }} ./filtered-bin/${{ matrix.package_type }}/
-          cp ./bin/${{ matrix.package_type }}/luci-app-podkop-*.${{ matrix.package_type }} ./filtered-bin/${{ matrix.package_type }}/
+          # Keep the Russian and Simplified Chinese language packages.
+          for locale in ru zh-cn; do
+            mapfile -t matches < <(find "$BIN" -maxdepth 1 -type f -name "luci-i18n-podkop-${locale}-*.${{ matrix.package_type }}" | sort)
+            if [ "${#matches[@]}" -eq 0 ]; then
+              echo "ERROR: missing luci-i18n-podkop-${locale} package"
+              echo "Available language packages:"
+              find "$BIN" -maxdepth 1 -type f -name 'luci-i18n-podkop-*' -printf '%f\n' | sort
+              exit 1
+            fi
+            cp "${matches[0]}" "$OUT/luci-i18n-podkop-${locale}-${VERSION}.${{ matrix.package_type }}"
+          done
+
+          cp "$BIN"/podkop-*.${{ matrix.package_type }} "$OUT"/
+          cp "$BIN"/luci-app-podkop-*.${{ matrix.package_type }} "$OUT"/
 
       - name: Remove Docker container
-        run: docker rm ${{ matrix.package_type }}
+        if: always()
+        run: docker rm -f ${{ matrix.package_type }} || true
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4.6.2
