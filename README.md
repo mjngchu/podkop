@@ -39,7 +39,7 @@ https://podkop.net/
 安装或更新只需执行以下脚本：
 
 ```sh
-sh <(wget -O - https://raw.githubusercontent.com/itdoginfo/podkop/refs/heads/main/install.sh)
+sh <(wget -O - https://raw.githubusercontent.com/mjngchu/podkop/refs/heads/main/install.sh)
 ```
 
 Podkop 的部分功能（例如使用 xhttp 传输方式的节点链接，以及 URLTest 中的备用链接）仅支持替代版 sing-box 构建版本 [podkop-engine](https://github.com/FiyeroT/podkop-engine) r11 或更高版本。使用标准 sing-box 时，这些功能不可用，其他功能不受影响。
