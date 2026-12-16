@@ -657,6 +657,7 @@ sing_box_import_subscription_outbounds() {
     if [ $? -eq 0 ] && jq -e '
         (.route.final) as $final
         | ([.outbounds[].tag]) as $tags
+        | ([.outbounds[] | select(.type == "dns") | .tag]) as $dns_tags
         | (.outbounds | type == "array" and length > 0)
         and (.route | type == "object")
         and ($final | type == "string" and length > 0)
@@ -665,20 +666,23 @@ sing_box_import_subscription_outbounds() {
         and ((.endpoints // []) | length == 0)
         and (($tags | length) == ($tags | unique | length))
         and ($tags | index($final) != null)
+        and (any(.outbounds[]; .tag == $final and .type != "dns"))
         and any(.outbounds[]; .tag == "direct-out" and .type == "direct")
         and all(.outbounds[]; (.tag | type == "string" and length > 0) and (.type | type == "string" and length > 0))
         and all(.outbounds[]; if (.type == "selector" or .type == "urltest") then
-            ((.outbounds | type) == "array") and all(.outbounds[]; . as $ref | $tags | index($ref) != null)
+            ((.outbounds | type) == "array")
+            and all(.outbounds[]; . as $ref | $tags | index($ref) != null)
+            and any(.outbounds[]; . as $ref | $dns_tags | index($ref) == null)
             else true end)
         and all(.outbounds[]; if (.detour | type) == "string" then
-            (.detour as $ref | $tags | index($ref) != null)
+            (.detour as $ref | ($tags | index($ref) != null) and ($dns_tags | index($ref) == null))
             else true end)
         and all(.route.rules[]?; if (.outbound | type) == "string" then
             (.outbound as $ref | $tags | index($ref) != null)
             else true end)
         and all(.route.rule_set[]?; (.tag | type == "string" and length > 0) and (.url | type == "string" and length > 0))
         and all(.route.rule_set[]?; if (.download_detour | type) == "string" then
-            (.download_detour as $ref | $tags | index($ref) != null)
+            (.download_detour as $ref | ($tags | index($ref) != null) and ($dns_tags | index($ref) == null))
             else true end)
         and ([.route.rule_set[]?.tag] as $rule_tags
             | (($rule_tags | length) == ($rule_tags | unique | length))
@@ -714,7 +718,21 @@ sing_box_import_subscription_outbounds() {
     fi
 
     config="$(echo "$config" | jq --slurpfile sub "$cache_file" '
-        .outbounds += ($sub[0].outbounds | map(select(.tag != "direct-out")))
+        ($sub[0].outbounds | map(select(.type == "dns") | .tag)) as $dns_tags
+        | .outbounds += (
+            $sub[0].outbounds
+            | map(select(.tag != "direct-out" and .type != "dns"))
+            | map(
+                if (.type == "selector" or .type == "urltest") then
+                    .outbounds |= map(select(. as $ref | $dns_tags | index($ref) == null))
+                    | if (.type == "selector" and (.default? != null) and (.default as $default | $dns_tags | index($default) != null))
+                      then .default = .outbounds[0]
+                      else .
+                      end
+                else .
+                end
+            )
+        )
         | .route.rule_set = ((.route.rule_set // []) + ($sub[0].route.rule_set // []))
     ')"
 
@@ -731,7 +749,13 @@ sing_box_import_subscription_route_rules() {
     fi
 
     local subscription_rules
-    subscription_rules="$(jq -c '[.route.rules[]? | select(.outbound != "dns-out")]' "$SUBSCRIPTION_CACHE_FILE")"
+    subscription_rules="$(jq -c '
+        ([.outbounds[]? | select(.type == "dns") | .tag]) as $dns_tags
+        | [.route.rules[]? as $rule | select(
+            ($rule.outbound | type) != "string"
+            or ($dns_tags | index($rule.outbound) == null)
+        ) | $rule]
+    ' "$SUBSCRIPTION_CACHE_FILE")"
     config="$(echo "$config" | jq --argjson rules "$subscription_rules" --arg final "$SUBSCRIPTION_MAIN_TAG" '
         .route.rules += $rules
         | .route.final = $final
