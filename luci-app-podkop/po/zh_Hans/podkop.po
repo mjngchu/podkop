@@ -817,3 +817,16 @@ msgstr "YACD 密钥"
 
 msgid "You can select Output Network Interface, by default autodetect"
 msgstr "你可以选择输出网络接口，默认自动检测"
+
+msgid "sing-box JSON Subscription"
+msgstr "sing-box JSON 订阅"
+
+msgid "sing-box Subscription URL"
+msgstr "sing-box 订阅链接"
+
+msgid "URL of a complete sing-box JSON subscription. Podkop imports outbounds, routing rules, and remote rule sets; DNS and inbounds remain managed by Podkop."
+msgstr "完整 sing-box JSON 订阅地址。Podkop 将导入出站节点、路由规则和远程规则集；DNS 与入站配置仍由 Podkop 管理。"
+
+msgid "Enter a valid HTTP or HTTPS URL"
+msgstr "请输入有效的 HTTP 或 HTTPS URL"
+
