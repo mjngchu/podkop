@@ -667,7 +667,7 @@ sing_box_import_subscription_outbounds() {
         and ($tags | index($final) != null)
         and all(.outbounds[]; (.tag | type == "string" and length > 0) and (.type | type == "string" and length > 0))
         and all(.outbounds[]; if (.type == "selector" or .type == "urltest") then
-            (.outbounds | type == "array" and all(.outbounds[]; . as $ref | $tags | index($ref) != null))
+            ((.outbounds | type) == "array") and all(.outbounds[]; . as $ref | $tags | index($ref) != null)
             else true end)
         and all(.outbounds[]; if (.detour | type) == "string" then
             (.detour as $ref | $tags | index($ref) != null)
