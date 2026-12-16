@@ -27,8 +27,35 @@ function createSectionContent(section, singBoxFeatures = []) {
   o.value("selector", _("Selector"));
   o.value("urltest", _("URLTest"));
   o.value("outbound", _("Outbound Config"));
+  o.value("singbox", _("sing-box JSON Subscription"));
   o.default = "url";
   o.depends("connection_type", "proxy");
+
+  o = section.option(
+    form.Value,
+    "subscription_url",
+    _("sing-box Subscription URL"),
+    _("URL of a complete sing-box JSON subscription. Podkop imports outbounds, routing rules, and remote rule sets; DNS and inbounds remain managed by Podkop."),
+  );
+  o.depends("proxy_config_type", "singbox");
+  o.placeholder = "https://example.com/subscribe.json";
+  o.rmempty = false;
+  o.validate = function (section_id, value) {
+    if (!value || value.length === 0) {
+      return true;
+    }
+
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return true;
+      }
+    } catch (_e) {
+      // Invalid URL
+    }
+
+    return _("Enter a valid HTTP or HTTPS URL");
+  };
 
   o = section.option(
     form.TextValue,
