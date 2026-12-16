@@ -751,10 +751,10 @@ sing_box_import_subscription_route_rules() {
     local subscription_rules
     subscription_rules="$(jq -c '
         ([.outbounds[]? | select(.type == "dns") | .tag]) as $dns_tags
-        | [.route.rules[]? | select(
-            (.outbound | type) != "string"
-            or ($dns_tags | index(.outbound) == null)
-        )]
+        | [.route.rules[]? as $rule | select(
+            ($rule.outbound | type) != "string"
+            or ($dns_tags | index($rule.outbound) == null)
+        ) | $rule]
     ' "$SUBSCRIPTION_CACHE_FILE")"
     config="$(echo "$config" | jq --argjson rules "$subscription_rules" --arg final "$SUBSCRIPTION_MAIN_TAG" '
         .route.rules += $rules
