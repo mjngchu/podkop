@@ -725,7 +725,7 @@ sing_box_import_subscription_outbounds() {
             | map(
                 if (.type == "selector" or .type == "urltest") then
                     .outbounds |= map(select(. as $ref | $dns_tags | index($ref) == null))
-                    | if (.type == "selector" and (.default? != null) and ($dns_tags | index(.default)) != null)
+                    | if (.type == "selector" and (.default? != null) and (.default as $default | $dns_tags | index($default) != null))
                       then .default = .outbounds[0]
                       else .
                       end
