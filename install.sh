@@ -178,7 +178,7 @@ main() {
         fi
     done
 
-    ru=""
+    zh=""
     for f in "$DOWNLOAD_DIR"/luci-i18n-podkop-zh-cn*; do
         if [ -f "$f" ]; then
             zh=$(basename "$f")
@@ -194,10 +194,10 @@ main() {
             msg "是否安装简体中文界面语言包？请输入 y 或 n："
             while true; do
                 read -r -p '' LANG_CONFIRM
-                case $RUS in
-                y)
+                case $LANG_CONFIRM in
+                y|Y|yes|YES)
                     pkg_remove luci-i18n-podkop*
-                    pkg_install "$DOWNLOAD_DIR/$ru"
+                    pkg_install "$DOWNLOAD_DIR/$zh"
                     break
                     ;;
                 n|N|no|NO)
