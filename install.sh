@@ -63,24 +63,24 @@ pkg_install() {
 
 update_config() {
     printf "\033[48;5;196m\033[1m╔══════════════════════════════════════════════════════════════════════╗\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ ! Обнаружена старая версия podkop.                                   ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ Если продолжите обновление, вам потребуется настроить Podkop заново. ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ Старая конфигурация будет сохранена в /etc/config/podkop-070         ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ Подробности: https://github.com/mjngchu/podkop                       ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ Точно хотите продолжить?                                             ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ ! 检测到旧版 Podkop。                                                ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 如果继续更新，您需要重新配置 Podkop。                                ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 旧配置将备份到 /etc/config/podkop-070。                              ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 详情：https://github.com/mjngchu/podkop                               ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 确定要继续吗？                                                       ║\033[0m\n"
     printf "\033[48;5;196m\033[1m╚══════════════════════════════════════════════════════════════════════╝\033[0m\n"
 
     echo ""
 
     printf "\033[48;5;196m\033[1m╔══════════════════════════════════════════════════════════════════════╗\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ ! Detected old podkop version.                                       ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ If you continue the update, you will need to RECONFIGURE podkop.     ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ Your old configuration will be saved to /etc/config/podkop-070       ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ Details: https://github.com/mjngchu/podkop                           ║\033[0m\n"
-    printf "\033[48;5;196m\033[1m║ Are you sure you want to continue?                                   ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ ! 检测到旧版 Podkop。                                                ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 如果继续更新，您需要重新配置 Podkop。                                ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 旧配置将备份到 /etc/config/podkop-070。                              ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 详情：https://github.com/mjngchu/podkop                               ║\033[0m\n"
+    printf "\033[48;5;196m\033[1m║ 确定要继续吗？                                                       ║\033[0m\n"
     printf "\033[48;5;196m\033[1m╚══════════════════════════════════════════════════════════════════════╝\033[0m\n"
 
-    msg "Continue? (yes/no)"
+    msg "是否继续？请输入 yes 或 no："
 
     while true; do
             read -r -p '' CONFIG_UPDATE
@@ -89,11 +89,11 @@ update_config() {
             yes|y|Y)
                 mv /etc/config/podkop /etc/config/podkop-070
                 wget -O /etc/config/podkop https://raw.githubusercontent.com/mjngchu/podkop/refs/heads/main/podkop/files/etc/config/podkop
-                msg "Podkop config has been reset to default. Your old config saved in /etc/config/podkop-070"
+                msg "Podkop 配置已恢复为默认值。旧配置已保存至 /etc/config/podkop-070"
                 break
                 ;;
             *)
-                msg "Exit"
+                msg "退出安装"
                 exit 1
                 ;;
         esac
@@ -106,19 +106,19 @@ main() {
 
     /usr/sbin/ntpd -q -p 194.190.168.1 -p 216.239.35.0 -p 216.239.35.4 -p 162.159.200.1 -p 162.159.200.123
 
-    pkg_list_update || { echo "Packages list update failed"; exit 1; }
+    pkg_list_update || { echo "软件包列表更新失败"; exit 1; }
 
     if [ -f "/etc/init.d/podkop" ]; then
-        msg "Podkop is already installed. Upgrading..."
+        msg "已安装 Podkop，正在升级……"
     else
-        msg "Installing podkop..."
+        msg "正在安装 Podkop……"
     fi
 
     if command -v curl >/dev/null 2>&1; then
         check_response=$(curl -s "https://api.github.com/repos/mjngchu/podkop/releases/latest")
 
         if echo "$check_response" | grep -q 'API rate limit '; then
-            msg "You've reached the GitHub rate limit. Repeat in five minutes."
+            msg "已达到 GitHub API 访问频率限制，请五分钟后重试。"
             exit 1
         fi
     fi
@@ -140,26 +140,26 @@ main() {
 
         attempt=0
         while [ $attempt -lt $COUNT ]; do
-            msg "Download $filename (count $((attempt+1)))..."
+            msg "正在下载 $filename（第 $((attempt+1)) 次尝试）……"
             if wget -q --header="Accept: application/octet-stream" -O "$filepath" "$url"; then
                 if [ -s "$filepath" ]; then
-                    msg "$filename successfully downloaded"
+                    msg "$filename 下载成功"
                     break
                 fi
             fi
-            msg "Download error for $filename. Retrying..."
+            msg "下载 $filename 失败，正在重试……"
             rm -f "$filepath"
             attempt=$((attempt+1))
         done
 
         if [ $attempt -eq $COUNT ]; then
-            msg "Failed to download $filename after $COUNT attempts"
+            msg "尝试 $COUNT 次后仍无法下载 $filename"
         fi
     done
 
     # Check if any files were downloaded
     if ! ls "$DOWNLOAD_DIR"/*podkop* >/dev/null 2>&1; then
-        msg "No packages were downloaded successfully"
+        msg "未能成功下载任何软件包"
         exit 1
     fi
 
@@ -172,39 +172,39 @@ main() {
             fi
         done
         if [ -n "$file" ]; then
-            msg "Installing $file..."
+            msg "正在安装 $file……"
             pkg_install "$DOWNLOAD_DIR/$file"
             sleep 3
         fi
     done
 
-    ru=""
+    zh=""
     for f in "$DOWNLOAD_DIR"/luci-i18n-podkop-zh-cn*; do
         if [ -f "$f" ]; then
-            ru=$(basename "$f")
+            zh=$(basename "$f")
             break
         fi
     done
-    if [ -n "$ru" ]; then
+    if [ -n "$zh" ]; then
         if pkg_is_installed luci-i18n-podkop-zh-cn; then
-                msg "Upgrading Russian translation..."
+                msg "正在更新简体中文语言包……"
                 pkg_remove luci-i18n-podkop*
-                pkg_install "$DOWNLOAD_DIR/$ru"
+                pkg_install "$DOWNLOAD_DIR/$zh"
         else
-            msg "Русский язык интерфейса ставим? y/n (Install the Russian interface language?)"
+            msg "是否安装简体中文界面语言包？请输入 y 或 n："
             while true; do
-                read -r -p '' RUS
-                case $RUS in
-                y)
+                read -r -p '' LANG_CONFIRM
+                case $LANG_CONFIRM in
+                y|Y|yes|YES)
                     pkg_remove luci-i18n-podkop*
-                    pkg_install "$DOWNLOAD_DIR/$ru"
+                    pkg_install "$DOWNLOAD_DIR/$zh"
                     break
                     ;;
-                n)
+                n|N|no|NO)
                     break
                     ;;
                 *)
-                    echo "Введите y или n"
+                    echo "请输入 y 或 n"
                     ;;
                 esac
             done
@@ -217,14 +217,14 @@ main() {
 check_system() {
     # Get router model
     MODEL=$(cat /tmp/sysinfo/model)
-    msg "Router model: $MODEL"
+    msg "路由器型号：$MODEL"
 
     # Check OpenWrt version
     openwrt_version=$(cat /etc/openwrt_release | grep DISTRIB_RELEASE | cut -d"'" -f2 | cut -d'.' -f1)
     if [ "$openwrt_version" = "23" ]; then
-        msg "OpenWrt 23.05 не поддерживается начиная с podkop 0.5.0"
-        msg "Для OpenWrt 23.05 используйте podkop версии 0.4.11 или устанавливайте зависимости и podkop вручную"
-        msg "Подробности: https://podkop.net/docs/install/#%d1%83%d1%81%d1%82%d0%b0%d0%bd%d0%be%d0%b2%d0%ba%d0%b0-%d0%bd%d0%b0-2305"
+        msg "从 Podkop 0.5.0 开始不再支持 OpenWrt 23.05。"
+        msg "OpenWrt 23.05 请使用 Podkop 0.4.11，或手动安装依赖项和 Podkop。"
+        msg "详情：https://podkop.net/docs/install/#%d1%83%d1%81%d1%82%d0%b0%d0%bd%d0%b2%d0%ba%d0%b0-%d0%bd%d0%b0-2305"
         exit 1
     fi
 
@@ -233,14 +233,14 @@ check_system() {
     REQUIRED_SPACE=15360 # 15MB in KB
 
     if [ "$AVAILABLE_SPACE" -lt "$REQUIRED_SPACE" ]; then
-        msg "Error: Insufficient space in flash"
-        msg "Available: $((AVAILABLE_SPACE/1024))MB"
-        msg "Required: $((REQUIRED_SPACE/1024))MB"
+        msg "错误：闪存空间不足"
+        msg "可用空间：$((AVAILABLE_SPACE/1024)) MB"
+        msg "所需空间：$((REQUIRED_SPACE/1024)) MB"
         exit 1
     fi
 
     if ! nslookup google.com >/dev/null 2>&1; then
-        msg "DNS is not working."
+        msg "DNS 无法正常工作。"
         exit 1
     fi
 
@@ -261,20 +261,20 @@ check_system() {
             if [ "$major" -gt 0 ] ||
                 [ "$major" -eq 0 ] && [ "$minor" -gt 7 ] ||
                 [ "$major" -eq 0 ] && [ "$minor" -eq 7 ] && [ "$patch" -ge 0 ]; then
-                msg "Podkop version >= 0.7.0"
+                msg "Podkop 版本符合要求（≥ 0.7.0）"
                 break
             else
-                msg "Podkop version < 0.7.0"
+                msg "Podkop 版本低于 0.7.0"
                 update_config
             fi
         else
-            msg "Unknown podkop version"
+            msg "无法识别 Podkop 版本"
             update_config
         fi
     fi
 
     if pkg_is_installed https-dns-proxy; then
-        msg "Conflicting package detected: https-dns-proxy. Remove?"
+        msg "检测到冲突软件包 https-dns-proxy。是否卸载？"
 
         while true; do
                 read -r -p '' DNSPROXY
@@ -287,7 +287,7 @@ check_system() {
                     break
                     ;;
                 *)
-                    msg "Exit"
+                    msg "退出安装"
                     exit 1
                     ;;
         esac
@@ -304,8 +304,8 @@ sing_box() {
     required_version="1.12.4"
 
     if [ "$(printf '%s\n%s\n' "$sing_box_version" "$required_version" | sort -V | head -n 1)" != "$required_version" ]; then
-        msg "sing-box version $sing_box_version is older than the required version $required_version."
-        msg "Removing old version..."
+        msg "sing-box 版本 $sing_box_version 低于要求的版本 $required_version。"
+        msg "正在卸载旧版本……"
         service podkop stop
         pkg_remove sing-box
     fi
